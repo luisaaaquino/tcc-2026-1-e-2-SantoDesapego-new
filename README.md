@@ -5,6 +5,8 @@
 ## 📌 Sobre o Projeto
 O **Santo Desapego** é um Sistema de Intermediação voltado para a economia compartilhada e o comércio local. O projeto visa facilitar a compra e venda de itens entre usuários da mesma comunidade ou região, promovendo o consumo consciente e a circulação de bens parados.
 
+🌐 **Site no ar:** [santosdesapego.com.br](https://santosdesapego.com.br)
+
 ## 🎨 Design e Wireframes (Figma)
 O protótipo e os fluxos de usuário podem ser visualizados diretamente no Figma através do link abaixo:
 👉 [Projeto Santo Desapego no Figma](https://www.figma.com/design/dCPBASNwCdMsIpBvmW22EU/TCC---Grupo-11?node-id=13-1633&p=f&t=rXVQKNNMwDPULb80-0)
@@ -20,6 +22,9 @@ O protótipo e os fluxos de usuário podem ser visualizados diretamente no Figma
 - **Banco de Dados:** PostgreSQL
 - **Autenticação:** JWT, bcrypt, Google Auth Library
 - **Pagamentos:** Mercado Pago
+- **Inteligência Artificial:** Gemini (API compatível com OpenAI) no assistente de anúncio e na Central de Ajuda
+- **Acessibilidade:** VLibras
+- **Testes:** Jest (API), Vitest + Testing Library (frontend), Playwright + axe-core (ponta a ponta)
 - **Versionamento:** Git & GitHub
 
 ## 👥 Integrantes do Grupo
@@ -32,7 +37,8 @@ O protótipo e os fluxos de usuário podem ser visualizados diretamente no Figma
 ## 📁 Estrutura do Repositório
 - `/santo-desapego`: Frontend da aplicação (React + Vite).
 - `/santo-desapego-api`: Backend/API da aplicação (Node.js + Express + PostgreSQL).
-- `/docs`: Diagramas, arquitetura, casos de uso, modelagem de banco, cronogramas e entregas acadêmicas.
+- `/e2e`: Testes ponta a ponta (Playwright), que usam o sistema no navegador como uma pessoa usaria.
+- `/docs`: Diagramas, arquitetura, casos de uso, modelagem de banco, cronogramas, entregas acadêmicas e gráficos gerais dos testes.
 
 ## 🚀 Como executar o projeto
 
@@ -117,6 +123,44 @@ cd santo-desapego
 npm install
 npm run dev
 ```
+
+## 🧪 Testes
+O projeto tem testes automatizados em três camadas. Cada caso de teste é ligado ao requisito ou à regra de negócio que verifica (RF, RNF e RN), formando a matriz de rastreabilidade.
+
+### API (`santo-desapego-api`) — Jest
+Não acessam o banco real nem o Mercado Pago (são substituídos por mocks).
+```bash
+cd santo-desapego-api
+npm test                  # roda os testes
+npm run test:relatorio    # roda com cobertura e gera o relatório em tests/relatorio
+npm run graficos          # gera os gráficos a partir do relatório (requer Python)
+```
+
+### Frontend (`santo-desapego`) — Vitest + Testing Library
+```bash
+cd santo-desapego
+npm test
+npm run test:relatorio
+npm run graficos
+```
+
+### Ponta a ponta (`e2e`) — Playwright
+Sobem a API e o site sozinhos, num banco próprio (`santo_desapego_e2e`) recriado do zero a cada execução. Usam o usuário e a senha do PostgreSQL do `.env` da API, mas nunca o banco de desenvolvimento. E-mail, Mercado Pago e IA ficam desligados durante os testes.
+```bash
+cd e2e
+npm install
+npx playwright install chromium   # só na primeira vez
+npm test
+npm run relatorio-html            # abre o relatório no navegador
+npm run graficos
+```
+
+### Gráficos gerais
+Depois de gerar os gráficos das três camadas, na raiz do repositório:
+```bash
+python santo-desapego-api/tests/graficos_geral.py
+```
+Os gráficos que juntam as três camadas (resumo, requisitos por tipo de teste, matriz de rastreabilidade e cobertura) são salvos em `docs/graficos-testes-geral`.
 
 ---
 © 2026 - Bacharelado em Sistemas de Informação - Centro Universitário Senac
